@@ -43,12 +43,24 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #nokta i{display:inline-block;width:9px;height:9px;margin:0 6px;border-radius:5px;background:#c3cad6}
 #menu{display:none;position:absolute;left:50%;top:50%;width:270px;margin:-130px 0 0 -141px;background:#fff;border:1px solid #c3cad6;border-radius:16px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 #menu button{display:block;width:100%;margin:8px 0;padding:14px;font:bold 17px Helvetica,Arial,sans-serif;background:#14213d;color:#fff;border:0;border-radius:9px}
+.sayfa.koyu{background:#17181a}
+.flip{position:absolute;top:170px;width:212px;height:360px;-webkit-perspective:900px;font:bold 290px/360px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;color:#f4f1ea}
+.yari{position:absolute;left:0;width:212px;height:180px;overflow:hidden;-webkit-backface-visibility:hidden}
+.yari b{position:absolute;left:0;width:212px;height:360px}
+.ust{top:0;background:#2c2e31;border-radius:20px 20px 0 0;border-bottom:0}
+.ust b{top:0}
+.altk{top:182px;height:178px;background:#26282b;border-radius:0 0 20px 20px}
+.altk b{top:-182px}
+.don{-webkit-transform-origin:50% 100%;z-index:2}
+.don2{-webkit-transform-origin:50% 0;z-index:2;-webkit-transform:rotateX(90deg)}
+.koyu #tarih{top:590px;color:#b9b4a8;letter-spacing:6px;text-transform:uppercase;font-size:40px}
+.koyu #hafta{top:660px;color:#77736b}
 </style>
 </head>
 <body>
 <div id="serit">
-<div class="sayfa"><div class="ic">
- <div id="saat" class="a orta vurgu">00:00</div><div id="cizgi" class="zemin"></div>
+<div class="sayfa koyu"><div class="ic">
+ <div class="flip" style="left:50px"></div><div class="flip" style="left:268px"></div><div class="flip" style="left:544px"></div><div class="flip" style="left:762px"></div>
  <div id="tarih" class="a orta"></div><div id="hafta" class="a orta"></div>
 </div></div>
 <div class="sayfa"><div class="ic"><div class="a baslik vurgu">Bu Hafta</div><div class="a alt" id="ay"></div><div id="gunler"></div></div></div>
@@ -61,7 +73,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 (function(){
 var G=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 var A=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-var RENK=[['Lacivert','#14213d'],['Kırmızı','#c1272d'],['Mavi','#1f5fbf'],['Yeşil','#1d7a46'],['Siyah','#111111']];
+var RENK=[['Klasik','#14213d'],['Kırmızı','#c1272d'],['Mavi','#1f5fbf'],['Yeşil','#1d7a46'],['Siyah','#111111']];
 var VERI='../KanalAnaliz/stats.json',SESSIZ=11,TEST=null,veri=null,hata=false;
 function $(i){return document.getElementById(i);}
 function oku(k,v){try{var x=localStorage.getItem(k);return x===null?v:+x;}catch(e){return v;}}
@@ -74,10 +86,23 @@ function trh(s){var d=new Date(new Date(s).getTime()+3*3600000);return d.getUTCD
 function kacis(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 
 /* saat ve takvim */
-var sonGun=-1,sonSaat=-1;
+var sonGun=-1,sonSaat=-1,kartlar=[].slice.call(document.querySelectorAll('.flip')).map(function(el){
+  el.innerHTML='<div class="yari ust"><b></b></div><div class="yari altk"><b></b></div><div class="yari ust don"><b></b></div><div class="yari altk don2"><b></b></div>';
+  var y=el.querySelectorAll('b');return {el:el,v:null,ust:y[0],alt:y[1],on:y[2],arka:y[3],t:null};
+});
+function cevir(k,v){
+  if(k.v===v)return;
+  var eski=k.v===null?v:k.v,a=k.on.parentNode,b=k.arka.parentNode;k.v=v;
+  k.ust.textContent=v;k.alt.textContent=eski;k.on.textContent=eski;k.arka.textContent=v;
+  a.style.webkitTransition=b.style.webkitTransition='none';a.style.webkitTransform='rotateX(0deg)';b.style.webkitTransform='rotateX(90deg)';
+  a.offsetHeight;
+  a.style.webkitTransition='-webkit-transform .28s ease-in';b.style.webkitTransition='-webkit-transform .28s ease-out .28s';
+  a.style.webkitTransform='rotateX(-90deg)';b.style.webkitTransform='rotateX(0deg)';
+  clearTimeout(k.t);k.t=setTimeout(function(){k.alt.textContent=v;},600);
+}
 function tik(){
   var t=simdi();
-  $('saat').textContent=iki(t.getUTCHours())+':'+iki(t.getUTCMinutes());
+  var m=iki(t.getUTCHours())+iki(t.getUTCMinutes()),j;for(j=0;j<4;j++)cevir(kartlar[j],m.charAt(j));
   var gunNo=Math.floor(t.getTime()/86400000);
   if(gunNo!==sonGun){sonGun=gunNo;takvim(t);}
   var no=Math.floor(t.getTime()/3600000);
@@ -142,7 +167,8 @@ function boya(){
   var i,c=RENK[renk][1],v=document.querySelectorAll('.vurgu'),z=document.querySelectorAll('.zemin'),n=document.querySelectorAll('#nokta i');
   for(i=0;i<v.length;i++)v[i].style.color=c;
   for(i=0;i<z.length;i++)z[i].style.backgroundColor=c;
-  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?c:'#c3cad6';
+  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?(sayfa?c:'#f4f1ea'):(sayfa?'#c3cad6':'#4a4d52');
+  for(i=0;i<kartlar.length;i++)kartlar[i].el.style.color=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk];
   $('d1').textContent='Renk: '+RENK[renk][0];$('d2').textContent='Saat başı sesi: '+(ses?'Açık':'Kapalı');
 }
 var W=0,serit=$('serit'),ss=document.querySelectorAll('.sayfa');
