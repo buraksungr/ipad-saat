@@ -69,6 +69,8 @@ html,body,.sayfa{background:#17181a;color:#f4f1ea}
 .alt,.gn,.sutun,.bos,#vtarih,.olcu span,.etiket,.gun .g1,.gun .g3,.kart .a{color:#b9b4a8!important}
 #kapak{background:#2a2c2f}
 .gun.bugun,.gun.bugun .g1,.gun.bugun .g2,.gun.bugun .g3{color:#17181a!important}
+#nokta{-webkit-transition:opacity .6s;transition:opacity .6s}
+#flas{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;opacity:0;pointer-events:none;z-index:99}
 </style>
 </head>
 <body>
@@ -123,7 +125,7 @@ function tik(){
   var gunNo=Math.floor(t.getTime()/86400000);
   if(gunNo!==sonGun){sonGun=gunNo;takvim(t);}
   var no=Math.floor(t.getTime()/3600000);
-  if(sonSaat<0)sonSaat=no;else if(no!==sonSaat){sonSaat=no;if(ses&&t.getUTCHours()>=SESSIZ)zil();}
+  if(sonSaat<0)sonSaat=no;else if(no!==sonSaat){sonSaat=no;flas();if(ses&&t.getUTCHours()>=SESSIZ)zil();}
 }
 function takvim(t){
   var gun=t.getUTCDay(),pzt=t.getTime()-((gun+6)%7)*86400000,i,h='';
@@ -185,6 +187,17 @@ function goster(){
 var kayma=0,olcek=1;
 function kaydir(v){var en=Math.max(0,$('liste').offsetHeight-576);kayma=Math.max(0,Math.min(en,v));$('liste').style.webkitTransform='translate3d(0,'+(-kayma)+'px,0)';}
 
+/* noktalar: 10 sn dokunulmazsa gizlenir */
+var gizle=null;
+function noktaGoster(){clearTimeout(gizle);$('nokta').style.opacity=1;gizle=setTimeout(function(){$('nokta').style.opacity=0;},10000);}
+document.addEventListener('touchstart',noktaGoster,false);
+document.addEventListener('touchend',noktaGoster,false);
+document.addEventListener('mousedown',noktaGoster,false);
+noktaGoster();
+
+/* saat başı: ekran bir an beyaz yanar */
+function flas(){var f=$('flas');f.style.webkitTransition=f.style.transition='none';f.style.opacity=1;setTimeout(function(){f.style.webkitTransition='opacity .6s';f.style.transition='opacity .6s';f.style.opacity=0;},700);}
+
 /* görünüm */
 function boya(){
   var i,c=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk],v=document.querySelectorAll('.vurgu'),z=document.querySelectorAll('.zemin'),n=document.querySelectorAll('#nokta i');
@@ -241,8 +254,9 @@ window.addEventListener('orientationchange',function(){setTimeout(boyutla,400);}
 boyutla();tik();goster();yenile();
 setInterval(tik,1000);setInterval(yenile,15*60000);
 if(window.applicationCache)window.applicationCache.addEventListener('updateready',function(){location.reload();},false);
-window.OFIS={git:git,veri:function(v){veri=v;goster();}};
+window.OFIS={flas:flas,git:git,veri:function(v){veri=v;goster();}};
 })();
 </script>
+<div id="flas"></div>
 </body>
 </html>
