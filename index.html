@@ -55,6 +55,20 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 .don2{-webkit-transform-origin:50% 0;z-index:2;-webkit-transform:rotateX(90deg)}
 .koyu #tarih{top:590px;color:#b9b4a8;letter-spacing:6px;text-transform:uppercase;font-size:40px}
 .koyu #hafta{top:660px;color:#77736b}
+.sutun{top:118px;font-size:16px;color:#7a8499}
+.sag{width:100px;text-align:right}
+#pencere{position:absolute;left:56px;top:148px;width:912px;height:576px;overflow:hidden;border-radius:14px;background:#fff;border:1px solid #dde2ea}
+.satir{position:relative;height:72px;border-bottom:1px solid #eef1f5;white-space:nowrap}
+.satir div{position:absolute}
+.ad{left:24px;top:13px;width:520px;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:bold}
+.gn{left:24px;top:44px;font-size:14px;color:#7a8499}
+.satir .sy{top:23px;width:100px;text-align:right;font-size:23px}
+html,body,.sayfa{background:#17181a;color:#f4f1ea}
+.kart,#pencere{background:#2a2c2f;border:0;box-shadow:0 14px 26px rgba(0,0,0,.45);border-radius:18px}
+.satir{border-bottom:1px solid #17181a}
+.alt,.gn,.sutun,.bos,#vtarih,.olcu span,.etiket,.gun .g1,.gun .g3,.kart .a{color:#b9b4a8!important}
+#kapak{background:#2a2c2f}
+.gun.bugun,.gun.bugun .g1,.gun.bugun .g2,.gun.bugun .g3{color:#17181a!important}
 </style>
 </head>
 <body>
@@ -65,9 +79,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </div></div>
 <div class="sayfa"><div class="ic"><div class="a baslik vurgu">Bu Hafta</div><div class="a alt" id="ay"></div><div id="gunler"></div></div></div>
 <div class="sayfa"><div class="ic"><div class="a baslik vurgu">Nedenmiş · Kanal Analizi</div><div class="a alt g"></div><div id="analiz"></div></div></div>
+<div class="sayfa"><div class="ic"><div class="a baslik vurgu">Nedenmiş · Tüm Videolar</div><div class="a alt g"></div>
+ <div class="a sutun" style="left:80px">Video (yeniden eskiye)</div><div class="a sutun sag" style="left:626px">İzlenme</div><div class="a sutun sag" style="left:736px">Beğeni</div><div class="a sutun sag" style="left:846px">Yorum</div>
+ <div id="pencere"><div id="liste"></div></div></div></div>
 <div class="sayfa"><div class="ic"><div class="a baslik vurgu">Nedenmiş · Son Video</div><div class="a alt g"></div><div id="video"></div></div></div>
 </div>
-<div id="nokta"><i></i><i></i><i></i><i></i></div>
+<div id="nokta"><i></i><i></i><i></i><i></i><i></i></div>
 <div id="menu"><button id="d1">Renk</button><button id="d2">Saat başı sesi</button><button id="d3">Verileri yenile</button><button id="d4">Kapat</button></div>
 <script>
 (function(){
@@ -138,7 +155,7 @@ function goster(){
   for(i=0;i<gs.length;i++)gs[i].textContent=veri&&veri.updated?'Güncelleme: '+trh(veri.updated):'';
   if(!k){
     var m=hata&&!veri?'Veri alınamadı.<br>İnternet bağlantısını kontrol et.':'Henüz YouTube verisi yok.<br>KanalAnaliz deposuna YouTube API anahtarı eklenip güncelleme çalışınca burası kendiliğinden dolacak.';
-    $('analiz').innerHTML=$('video').innerHTML='<div class="a bos">'+m+'</div>';return;
+    $('liste').innerHTML=$('analiz').innerHTML=$('video').innerHTML='<div class="a bos">'+m+'</div>';return;
   }
   var h=[['Abone',k.followers],['Toplam izlenme',k.views],['Video',k.posts]],s='';
   for(i=0;i<3;i++)s+='<div class="kart olcu" style="left:'+(56+i*311)+'px"><b class="vurgu">'+say(h[i][1])+'</b><span>'+h[i][0]+'</span></div>';
@@ -151,7 +168,9 @@ function goster(){
     s+='<div class="cubuk zemin" style="left:'+sol+'px;width:42px;height:'+boy+'px"></div><div class="etiket" style="left:'+(sol-10)+'px;width:62px">'+(+p[2])+' '+A[p[1]-1].slice(0,3)+'</div><div class="a" style="left:'+(sol-10)+'px;width:62px;text-align:center;font-size:13px;bottom:'+(62+boy)+'px">'+say(f[i][1])+'</div>';
   }
   $('analiz').innerHTML=s+'</div>';
-  var l=(k.videos||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;})[0];
+  var sirali=(k.videos||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;}),l=sirali[0],t='';
+  for(i=0;i<sirali.length;i++){var v=sirali[i];t+='<div class="satir"><div class="ad">'+kacis(v.title)+'</div><div class="gn">'+trh(v.date)+'</div><div class="sy vurgu" style="left:570px;font-weight:bold">'+say(v.views)+'</div><div class="sy" style="left:680px">'+say(v.likes)+'</div><div class="sy" style="left:790px">'+say(v.comments)+'</div></div>';}
+  $('liste').innerHTML=t;kaydir(kayma);
   if(!l)$('video').innerHTML='<div class="a bos">Kanalda video bulunamadı.</div>';
   else{
     var o=[['İzlenme',l.views],['Beğeni',l.likes],['Yorum',l.comments]];
@@ -162,12 +181,16 @@ function goster(){
   boya();
 }
 
+/* video listesi dikey kaydırma */
+var kayma=0,olcek=1;
+function kaydir(v){var en=Math.max(0,$('liste').offsetHeight-576);kayma=Math.max(0,Math.min(en,v));$('liste').style.webkitTransform='translate3d(0,'+(-kayma)+'px,0)';}
+
 /* görünüm */
 function boya(){
-  var i,c=RENK[renk][1],v=document.querySelectorAll('.vurgu'),z=document.querySelectorAll('.zemin'),n=document.querySelectorAll('#nokta i');
+  var i,c=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk],v=document.querySelectorAll('.vurgu'),z=document.querySelectorAll('.zemin'),n=document.querySelectorAll('#nokta i');
   for(i=0;i<v.length;i++)v[i].style.color=c;
   for(i=0;i<z.length;i++)z[i].style.backgroundColor=c;
-  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?(sayfa?c:'#f4f1ea'):(sayfa?'#c3cad6':'#4a4d52');
+  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?c:'#4a4d52';
   for(i=0;i<kartlar.length;i++)kartlar[i].el.style.color=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk];
   $('d1').textContent='Renk: '+RENK[renk][0];$('d2').textContent='Saat başı sesi: '+(ses?'Açık':'Kapalı');
 }
@@ -175,7 +198,7 @@ var W=0,serit=$('serit'),ss=document.querySelectorAll('.sayfa');
 function kay(x,yumusak){serit.style.webkitTransition=yumusak?'-webkit-transform .3s ease-out':'none';serit.style.webkitTransform='translate3d('+x+'px,0,0)';}
 function git(n){sayfa=Math.max(0,Math.min(ss.length-1,n));kay(-sayfa*W,true);boya();}
 function boyutla(){
-  W=window.innerWidth;var H=window.innerHeight,i,k=Math.min(W/1024,H/768);
+  W=window.innerWidth;var H=window.innerHeight,i,k=Math.min(W/1024,H/768);olcek=k;
   for(i=0;i<ss.length;i++){ss[i].style.width=W+'px';ss[i].style.left=(i*W)+'px';ss[i].firstElementChild.style.webkitTransform='scale('+k+')';}
   kay(-sayfa*W,false);
 }
@@ -188,17 +211,19 @@ function zil(){
 }
 
 /* dokunma */
-var x0=null,y0=0,dx=0,bekle=null,menu=$('menu'),fare=false;
+var x0=null,y0=0,dx=0,eksen=null,kayma0=0,bekle=null,menu=$('menu'),fare=false;
 function nok(e){return e.touches?e.touches[0]:e;}
 function bas(e){
   if(menu.contains(e.target))return;e.preventDefault();
-  var p=nok(e);x0=p.clientX;y0=p.clientY;dx=0;
+  var p=nok(e);x0=p.clientX;y0=p.clientY;dx=0;eksen=null;kayma0=kayma;
   clearTimeout(bekle);bekle=setTimeout(function(){menu.style.display='block';x0=null;},700);
 }
 function surukle(e){
   e.preventDefault();if(x0===null)return;
-  dx=nok(e).clientX-x0;if(Math.abs(dx)>12||Math.abs(nok(e).clientY-y0)>12)clearTimeout(bekle);
-  kay(-sayfa*W+dx,false);
+  var mx=nok(e).clientX-x0,my=nok(e).clientY-y0;
+  if(!eksen&&(Math.abs(mx)>12||Math.abs(my)>12)){clearTimeout(bekle);eksen=Math.abs(mx)>Math.abs(my)?'x':'y';}
+  if(eksen==='x'){dx=mx;kay(-sayfa*W+dx,false);}
+  else if(eksen==='y'&&sayfa===3)kaydir(kayma0-my/olcek);
 }
 function birak(e){
   if(menu.contains(e.target))return;clearTimeout(bekle);sesKur();
