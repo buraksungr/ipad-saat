@@ -71,6 +71,16 @@ html,body,.sayfa{background:#17181a;color:#f4f1ea}
 .gun.bugun,.gun.bugun .g1,.gun.bugun .g2,.gun.bugun .g3{color:#17181a!important}
 #nokta{-webkit-transition:opacity .6s;transition:opacity .6s}
 #flas{position:fixed;left:0;top:0;width:100%;height:100%;background:#fff;opacity:0;pointer-events:none;z-index:99}
+html,body,.sayfa,.sayfa.koyu{background:#fff;color:#17181a}
+.kart,#pencere,#kapak{color:#f4f1ea}
+.alt,.sutun,#vtarih{color:#6d6a63!important}
+.koyu #tarih{color:#3a3b3e}
+.koyu #hafta{color:#8a867d}
+.kart,#pencere,.flip .yari{box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.gun.bugun{background:#d93a3f!important}
+.baslik{color:#17181a!important}
+.flip:before{content:"";position:absolute;left:0;top:180px;width:212px;height:2px;background:#17181a}
+.gun.bugun,.gun.bugun .g1,.gun.bugun .g2,.gun.bugun .g3{color:#fff!important}
 </style>
 </head>
 <body>
@@ -203,7 +213,7 @@ function boya(){
   var i,c=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk],v=document.querySelectorAll('.vurgu'),z=document.querySelectorAll('.zemin'),n=document.querySelectorAll('#nokta i');
   for(i=0;i<v.length;i++)v[i].style.color=c;
   for(i=0;i<z.length;i++)z[i].style.backgroundColor=c;
-  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?c:'#4a4d52';
+  for(i=0;i<n.length;i++)n[i].style.backgroundColor=i===sayfa?(renk%4?c:'#17181a'):'#d5d2ca';
   for(i=0;i<kartlar.length;i++)kartlar[i].el.style.color=['#f4f1ea','#ff5a5f','#6db0ff','#5bd696','#f4f1ea'][renk];
   $('d1').textContent='Renk: '+RENK[renk][0];$('d2').textContent='Saat başı sesi: '+(ses?'Açık':'Kapalı');
 }
